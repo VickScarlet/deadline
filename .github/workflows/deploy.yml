@@ -26,10 +26,10 @@ jobs:
         run: pnpm install
 
       - name: 🏗️ Build data
-        run: bun build:data
+        run: pnpm build:data
 
       - name: 🏗️ Build web
-        run: bun build
+        run: pnpm build
 
       - name: 🚀 Deploy
         uses: JamesIves/github-pages-deploy-action@v4
