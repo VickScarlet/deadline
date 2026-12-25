@@ -71,10 +71,9 @@ class Cache {
         if (i == 0) return true
         // 在热点中
         if (i > 0) {
-            const up = this.#hotList[i - 1]
+            const up = this.#hotList[i - 1]!
             // 需要重排
-            if (counter.cnt > up.cnt)
-                this.#hotList.sort((a, b) => b.cnt - a.cnt)
+            if (counter.cnt > up.cnt) this.#hotList.sort((a, b) => b.cnt - a.cnt)
             return true
         }
         // 不在热点中
@@ -141,10 +140,7 @@ class Cache {
 }
 
 class Collection {
-    constructor(
-        master: Database,
-        { collection, options, indexes, cache }: CollectionOptions
-    ) {
+    constructor(master: Database, { collection, options, indexes, cache }: CollectionOptions) {
         this.#master = master
         this.#collection = collection
         this.#options = options
@@ -170,23 +166,19 @@ class Collection {
     }
 
     async transaction<T>(
-        handler: (
-            store: IDBObjectStore
-        ) => Promise<IDBRequest<T>> | IDBRequest<T>,
-        mode?: 'readonly' | 'readwrite'
+        handler: (store: IDBObjectStore) => Promise<IDBRequest<T>> | IDBRequest<T>,
+        mode?: 'readonly' | 'readwrite',
     ) {
         return this.#master.transaction(
             this.#collection,
-            async store => {
+            async (store) => {
                 const request = await handler(store)
                 return new Promise<T>((resolve, reject) => {
-                    request.addEventListener('error', e => reject(e))
-                    request.addEventListener('success', () =>
-                        resolve(request.result)
-                    )
+                    request.addEventListener('error', (e) => reject(e))
+                    request.addEventListener('success', () => resolve(request.result))
                 })
             },
-            mode
+            mode,
         )
     }
 
@@ -197,38 +189,19 @@ class Collection {
 
     async get<T>(key: IDBValidKey | IDBKeyRange, index?: string) {
         const handler = () =>
-            this.transaction<T | null>(store =>
-                this.#index(store, index).get(key)
-            )
-        if (
-            this.#cache &&
-            this.#options?.keyPath &&
-            !index &&
-            typeof key == 'string'
-        ) {
+            this.transaction<T | null>((store) => this.#index(store, index).get(key))
+        if (this.#cache && this.#options?.keyPath && !index && typeof key == 'string') {
             return this.#cache.get(key, handler)
         }
         return handler()
     }
 
-    async getAll<T>(
-        key?: IDBValidKey | IDBKeyRange,
-        count?: number,
-        index?: string
-    ) {
-        return this.transaction<T[]>(store =>
-            this.#index(store, index).getAll(key, count)
-        )
+    async getAll<T>(key?: IDBValidKey | IDBKeyRange, count?: number, index?: string) {
+        return this.transaction<T[]>((store) => this.#index(store, index).getAll(key, count))
     }
 
-    async getAllKeys(
-        key?: IDBValidKey | IDBKeyRange,
-        count?: number,
-        index?: string
-    ) {
-        return this.transaction(store =>
-            this.#index(store, index).getAllKeys(key, count)
-        )
+    async getAllKeys(key?: IDBValidKey | IDBKeyRange, count?: number, index?: string) {
+        return this.transaction((store) => this.#index(store, index).getAllKeys(key, count))
     }
 
     async put<T extends BaseData>(data: T) {
@@ -245,22 +218,16 @@ class Collection {
             }
             this.#cache.update(key as string, data)
         }
-        return this.transaction(store => store.put(data), 'readwrite').then(
-            _ => true
-        )
+        return this.transaction((store) => store.put(data), 'readwrite').then(() => true)
     }
 
     async delete(key: IDBValidKey | IDBKeyRange) {
-        return this.transaction(store => store.delete(key), 'readwrite').then(
-            _ => true
-        )
+        return this.transaction((store) => store.delete(key), 'readwrite').then(() => true)
     }
 
     async clear() {
         if (this.#cache) this.#cache.clear()
-        return this.transaction(store => store.clear(), 'readwrite').then(
-            _ => true
-        )
+        return this.transaction((store) => store.clear(), 'readwrite').then(() => true)
     }
 }
 
@@ -271,10 +238,7 @@ export class Database {
         this.#blocked = blocked || { alert: false }
 
         for (const options of collections) {
-            this.#collections.set(
-                options.collection,
-                new Collection(this, options)
-            )
+            this.#collections.set(options.collection, new Collection(this, options))
         }
     }
 
@@ -288,7 +252,7 @@ export class Database {
         this.#db = await new Promise((resolve, reject) => {
             const request = window.indexedDB.open(this.#dbName, this.#version)
             request.addEventListener('error', () =>
-                reject({ type: 'error', message: request.error })
+                reject({ type: 'error', message: request.error }),
             )
             request.addEventListener('blocked', () => {
                 const message = this.#blocked?.message || 'indexedDB is blocked'
@@ -301,10 +265,7 @@ export class Database {
                     const { collection, options, indexes } = c
                     let store
                     if (!request.result.objectStoreNames.contains(collection))
-                        store = request.result.createObjectStore(
-                            collection,
-                            options
-                        )
+                        store = request.result.createObjectStore(collection, options)
                     else store = request.transaction!.objectStore(collection)
                     if (!indexes) continue
                     for (const { name, keyPath, unique } of indexes) {
@@ -320,23 +281,26 @@ export class Database {
     async transaction<T>(
         collection: string,
         handler: (store: IDBObjectStore) => Promise<T>,
-        mode: 'readwrite' | 'readonly' = 'readonly'
+        mode: 'readwrite' | 'readonly' = 'readonly',
     ) {
         if (!this.#db) await this.init()
-        return new Promise<T>(async (resolve, reject) => {
-            const transaction = this.#db!.transaction(collection, mode)
-            const store = transaction.objectStore(collection)
-            const result = await handler(store)
-            transaction.addEventListener('error', e => reject(e))
-            transaction.addEventListener('complete', () => resolve(result))
+
+        const transaction = this.#db!.transaction(collection, mode)
+        const store = transaction.objectStore(collection)
+
+        const completed = new Promise<void>((resolve, reject) => {
+            transaction.addEventListener('complete', () => resolve())
+            transaction.addEventListener('error', () => reject(transaction.error))
+            transaction.addEventListener('abort', () =>
+                reject(transaction.error ?? new Error('Transaction aborted')),
+            )
         })
+
+        const [result] = await Promise.all([handler(store), completed])
+        return result
     }
 
-    async get<T>(
-        collection: string,
-        key: IDBValidKey | IDBKeyRange,
-        index?: string
-    ) {
+    async get<T>(collection: string, key: IDBValidKey | IDBKeyRange, index?: string) {
         return this.#collections.get(collection)!.get<T>(key, index)
     }
 
@@ -344,7 +308,7 @@ export class Database {
         collection: string,
         key?: IDBValidKey | IDBKeyRange,
         count?: number,
-        index?: string
+        index?: string,
     ) {
         return this.#collections.get(collection)!.getAll<T>(key, count, index)
     }
@@ -353,7 +317,7 @@ export class Database {
         collection: string,
         key?: IDBValidKey | IDBKeyRange,
         count?: number,
-        index?: string
+        index?: string,
     ) {
         return this.#collections.get(collection)!.getAllKeys(key, count, index)
     }

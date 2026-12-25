@@ -14,6 +14,6 @@ callNow(async () => {
     createRoot(document.body).render(
         <StrictMode>
             <App />
-        </StrictMode>
+        </StrictMode>,
     )
 })

@@ -191,7 +191,7 @@ export function check(rule: Rule, getValue: GetValue): boolean {
         case 'lte':
             return v(rule.args[0]) <= v(rule.args[1])
         case 'in':
-            return rule.args[1].map(a => v(a)).includes(v(rule.args[0]))
+            return rule.args[1].map((a) => v(a)).includes(v(rule.args[0]))
     }
     throw new Error(`Unknown rule: ${JSON.stringify(rule)}`)
 }
@@ -248,9 +248,9 @@ export async function getQuestions(country: Country, age: Age, sex: Sex) {
                     return zoneRandom(...alt.args)
                 }
             }
-        })
+        }),
     )
-    database.put('questions', {
+    await database.put('questions', {
         country: country.value,
         age: age.value,
         sex: sex.value,
@@ -273,8 +273,8 @@ export function getConfig<T = number>(key: string, raw = false) {
 }
 
 export function processAlt(base: number, alts: number[]) {
-    const add = alts.filter(a => a > 0)
-    const sub = alts.filter(a => a < 0)
+    const add = alts.filter((a) => a > 0)
+    const sub = alts.filter((a) => a < 0)
 
     let alt = 0
     let worst = Infinity
@@ -308,9 +308,7 @@ export function getBaseLife(country: Country, age: Age, sex: Sex) {
     const sexValue = sex.value
     const ageValue = age.value
     const averageValue = country.life[sexValue]
-    return ageValue >= averageValue
-        ? getConfig('lifeBaseRandom')
-        : averageValue - ageValue
+    return ageValue >= averageValue ? getConfig('lifeBaseRandom') : averageValue - ageValue
 }
 
 export function getLifeSeconds(life: number) {

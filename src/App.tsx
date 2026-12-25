@@ -11,7 +11,7 @@ export default function App() {
             {options ? (
                 <ResultPage options={options} onBack={() => setOptions(null)} />
             ) : (
-                <OptionPage onStart={options => setOptions(options)} />
+                <OptionPage onStart={(options) => setOptions(options)} />
             )}
             <ToastContainer theme="dark" position="top-center" />
         </div>

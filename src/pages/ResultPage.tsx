@@ -29,10 +29,7 @@ export interface ResultPageProps {
     onBack: () => void
 }
 
-export function ResultPage({
-    options: { country, age, sex, start },
-    onBack,
-}: ResultPageProps) {
+export function ResultPage({ options: { country, age, sex, start }, onBack }: ResultPageProps) {
     const { t } = useLanguage()
 
     const [base, setBase] = useState(0)
@@ -65,7 +62,7 @@ export function ResultPage({
     }, [base, alter, setCountdown])
 
     useEffect(() => {
-        setAverageHigh(query('country')[2].life[sex.value])
+        setAverageHigh(query('country')[2]!.life[sex.value])
     }, [sex])
 
     useEffect(() => {
@@ -73,11 +70,13 @@ export function ResultPage({
     }, [country, sex])
 
     useEffect(() => {
-        getQuestions(country, age, sex).then(({ questions, alts }) => {
-            setQuestions(questions)
-            setAlts(alts)
-            setSelected(new Array(questions.length).fill(-1))
-        })
+        getQuestions(country, age, sex)
+            .then(({ questions, alts }) => {
+                setQuestions(questions)
+                setAlts(alts)
+                setSelected(new Array(questions.length).fill(-1))
+            })
+            .catch(console.error)
     }, [country, age, sex])
 
     useEffect(() => {
@@ -127,7 +126,7 @@ export function ResultPage({
                     }
                     break
                 case 'question':
-                    return selected[keys[1] as number]
+                    return selected[keys[1] as number]!
                 case 'random':
                     return getRandom(keys[1] as string)
             }
@@ -141,23 +140,14 @@ export function ResultPage({
         }
         achivements.sort((a, b) => a.grade - b.grade)
         setAchivements(achivements)
-    }, [
-        lifeBorn,
-        lifeDeath,
-        lifeTotal,
-        averageCountry,
-        averageHigh,
-        altWorst,
-        altBest,
-        selected,
-    ])
+    }, [lifeBorn, lifeDeath, lifeTotal, averageCountry, averageHigh, altWorst, altBest, selected])
 
     const onSelect = (select: number) => {
         const last = alter
         selected[cursor] = select
         const { alt, worst, best } = processAlt(
             base,
-            selected.filter(a => a >= 0).map((s, i) => alts[i][s])
+            selected.filter((a) => a >= 0).map((s, i) => alts[i]![s]!),
         )
         if (worst != altWorst) setAltWorst(worst)
         if (best != altBest) setAltBest(best)
@@ -171,32 +161,26 @@ export function ResultPage({
             {
                 duration: 0.3,
                 ease: 'easeInOut',
-            }
+            },
         )
     }
 
     const toastSuggess = () => {
         if (altWorst >= 0) {
-            toast(
-                <span
-                    dangerouslySetInnerHTML={{ __html: t('UI_SUGGESS_GOOD') }}
-                />
-            )
+            toast(<span dangerouslySetInnerHTML={{ __html: t('UI_SUGGESS_GOOD') }} />)
             return
         }
 
         const { alt } = processAlt(
             base,
-            selected.map((s, i) =>
-                alts[i][s] >= 0 ? alts[i][s] : Math.max(...alts[i])
-            )
+            selected.map((s, i) => (alts[i]![s]! >= 0 ? alts[i]![s]! : Math.max(...alts[i]!))),
         )
 
         toast(
             <ul style={{ lineHeight: 1.2 }}>
                 {selected
-                    .map((s, i) => ({ s, i, a: alts[i][s] }))
-                    .filter(a => a.a < 0)
+                    .map((s, i) => ({ s, i, a: alts[i]![s] }))
+                    .filter((a) => a.a! < 0)
                     .map(({ s, i }, n) => (
                         <li
                             key={i}
@@ -205,16 +189,13 @@ export function ResultPage({
                                 paddingBottom: 10,
                             }}
                         >
-                            <span style={{ flex: 'none', paddingRight: 5 }}>
-                                {n + 1}.
-                            </span>
+                            <span style={{ flex: 'none', paddingRight: 5 }}>{n + 1}.</span>
                             <span
                                 dangerouslySetInnerHTML={{
                                     __html: t(
-                                        questions[i].suggess[
-                                            questions[i].options[s].suggess ??
-                                                'default'
-                                        ]
+                                        questions[i]!.suggess[
+                                            questions[i]!.options[s]!.suggess ?? 'default'
+                                        ]!,
                                     ),
                                 }}
                             />
@@ -228,18 +209,16 @@ export function ResultPage({
                         <span
                             dangerouslySetInnerHTML={{
                                 __html: t('UI_SUGGESS_EXTEND', {
-                                    years: (alt - alter)
-                                        .toFixed(2)
-                                        .replace('.00', ''),
+                                    years: (alt - alter).toFixed(2).replace('.00', ''),
                                 }),
                             }}
                         />
                     </li>
                 }
             </ul>,
-            { autoClose: false, closeOnClick: true, position: 'bottom-center' }
+            { autoClose: false, closeOnClick: true, position: 'bottom-center' },
         )
-        selected.filter(a => a >= 0).map((s, i) => alts[i][s])
+        selected.filter((a) => a >= 0).map((s, i) => alts[i]![s])
     }
 
     return (
@@ -250,10 +229,7 @@ export function ResultPage({
             <div className="space-padding"></div>
             <div className="timer">
                 <div className="title">{t('UI_COUNTDOWN')}</div>
-                <div
-                    className={'year ' + (alter > 0 ? 'add' : 'sub')}
-                    ref={scope}
-                >
+                <div className={'year ' + (alter > 0 ? 'add' : 'sub')} ref={scope}>
                     <div className="time">
                         <span>{countdown.YY}</span>
                         <span>{t('UI_Y')}</span>
@@ -266,40 +242,29 @@ export function ResultPage({
                         <span>{countdown.DD}</span>
                         <span>{t('UI_D')}</span>
                     </div>
-                    <Arrow
-                        direction={alter > 0 ? 'up' : 'down'}
-                        count={altArrowCount}
-                    />
+                    <Arrow direction={alter > 0 ? 'up' : 'down'} count={altArrowCount} />
                 </div>
                 <div className="hms">{t('UI_HMS', countdown)}</div>
                 <div className="addition">
                     <div>{t('UI_DEATH', yearsLater(time))}</div>
                     <div>
                         {t('UI_PERCENT_BEFORE', {
-                            percent: parseFloat(
-                                percentBefore(time, age).toFixed(2)
-                            ),
+                            percent: parseFloat(percentBefore(time, age).toFixed(2)),
                         })}
                     </div>
                 </div>
             </div>
             <ul className="achivements">
-                {achivements.map(
-                    ({ achivement, grade, tips }: Achivement, i: number) => (
-                        <li
-                            className={`btn grade${grade}`}
-                            key={i}
-                            onClick={() => toast(t(tips))}
-                        >
-                            <span>{t(achivement)}</span>
-                        </li>
-                    )
-                )}
+                {achivements.map(({ achivement, grade, tips }: Achivement, i: number) => (
+                    <li className={`btn grade${grade}`} key={i} onClick={() => toast(t(tips))}>
+                        <span>{t(achivement)}</span>
+                    </li>
+                ))}
             </ul>
             <div className="question">
                 <div className="title">{t('UI_QUESTION')}</div>
                 <div className="content">
-                    <div className="q">{t(questions[cursor]?.question)}</div>
+                    <div className="q">{t(questions[cursor]?.question ?? '')}</div>
                     <ul>
                         {questions[cursor]?.options.map((opt, i) => (
                             <li key={i}>
@@ -309,13 +274,9 @@ export function ResultPage({
                                     name={`question${cursor}`}
                                     value={opt.opt}
                                     checked={selected[cursor] === i}
-                                    onChange={e =>
-                                        e.target.checked && onSelect(i)
-                                    }
+                                    onChange={(e) => e.target.checked && onSelect(i)}
                                 />
-                                <label htmlFor={`option${i}`}>
-                                    {t(opt.opt)}
-                                </label>
+                                <label htmlFor={`option${i}`}>{t(opt.opt)}</label>
                             </li>
                         ))}
                     </ul>
@@ -324,10 +285,7 @@ export function ResultPage({
                     {cursor === 0 ? (
                         <div className="btn disabled">{t('UI_PQ')}</div>
                     ) : (
-                        <div
-                            className="btn"
-                            onClick={() => setCursor(cursor - 1)}
-                        >
+                        <div className="btn" onClick={() => setCursor(cursor - 1)}>
                             {t('UI_PQ')}
                         </div>
                     )}

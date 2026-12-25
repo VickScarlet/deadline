@@ -12,7 +12,7 @@ export function Choose<T extends Base>({ list, onChoose, onClose }: Props<T>) {
     return (
         <div
             className="choose"
-            onClick={e => {
+            onClick={(e) => {
                 e.stopPropagation()
                 onClose?.()
             }}
@@ -21,7 +21,7 @@ export function Choose<T extends Base>({ list, onChoose, onClose }: Props<T>) {
                 {list.map((item, i) => (
                     <li
                         key={i}
-                        onClick={e => {
+                        onClick={(e) => {
                             e.stopPropagation()
                             onChoose?.(item)
                         }}

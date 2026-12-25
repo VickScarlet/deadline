@@ -1,10 +1,9 @@
-import { defineConfig as defineViteConfig, mergeConfig } from 'vite'
-import { defineConfig as defineVitestConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import svgr from 'vite-plugin-svgr'
 
 // https://vite.dev/config/
-const viteConfig = defineViteConfig({
+export default defineConfig({
     plugins: [
         react(),
         svgr({
@@ -19,9 +18,3 @@ const viteConfig = defineViteConfig({
         },
     },
 })
-
-const vitestConfig = defineVitestConfig({
-    test: {},
-})
-
-export default mergeConfig(viteConfig, vitestConfig)

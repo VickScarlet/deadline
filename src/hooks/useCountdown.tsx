@@ -11,11 +11,7 @@ export interface Time extends FormatData {
     ss: string
 }
 
-export type Return = [
-    Time,
-    setTime: (time: number) => void,
-    setStart: (pass: number) => void
-]
+export type Return = [Time, setTime: (time: number) => void, setStart: (pass: number) => void]
 export function useCountdown(time: number, start: number): Return {
     const [mt, setTime] = useState(time)
     const [ms, setStart] = useState(start)
@@ -46,7 +42,7 @@ export function useCountdown(time: number, start: number): Return {
                 const life = getLifeSeconds(mt)
                 setSeconds(Math.max(life - passed, 0))
             }),
-            1000
+            1000,
         )
         return () => clearInterval(interval)
     }, [mt, ms])

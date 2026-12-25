@@ -40,8 +40,7 @@ export function useLanguage() {
     return {
         t: (key: string | number, formatData?: FormatData) => {
             const template = i18n?.get(language)?.get(key) || key
-            if (typeof template !== 'string')
-                return template as unknown as string
+            if (typeof template !== 'string') return template as unknown as string
             if (!formatData) return template
             return format(template, formatData)
         },

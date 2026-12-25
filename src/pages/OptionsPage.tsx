@@ -62,7 +62,7 @@ export function OptionPage({ onStart }: OptionPageProps) {
                 return (
                     <Choose
                         list={countrys}
-                        onChoose={item => {
+                        onChoose={(item) => {
                             setCountry({
                                 item,
                                 value: item.value,
@@ -77,7 +77,7 @@ export function OptionPage({ onStart }: OptionPageProps) {
                 return (
                     <Choose
                         list={ages}
-                        onChoose={item => {
+                        onChoose={(item) => {
                             setAge({
                                 item,
                                 value: item.value,
@@ -92,7 +92,7 @@ export function OptionPage({ onStart }: OptionPageProps) {
                 return (
                     <Choose
                         list={sexs}
-                        onChoose={item => {
+                        onChoose={(item) => {
                             setSex({
                                 item,
                                 value: item.value,
@@ -106,8 +106,8 @@ export function OptionPage({ onStart }: OptionPageProps) {
             case 'language':
                 return (
                     <Choose
-                        list={langs.map(value => ({ value }))}
-                        onChoose={item => {
+                        list={langs.map((value) => ({ value }))}
+                        onChoose={(item) => {
                             setLanguage(item.value)
                             setChoose('')
                         }}
@@ -168,7 +168,7 @@ export function OptionPage({ onStart }: OptionPageProps) {
                         <div>
                             <b>{t('UI_SOURCE')}</b>
                             <p>{t('UI_SOURCE_FROM')}</p>
-                        </div>
+                        </div>,
                     )
                 }}
             >

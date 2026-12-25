@@ -11,15 +11,12 @@ export function Arrow({ direction, count }: ArrowProps) {
     return (
         <div className={'arrow ' + direction}>
             <ul>
-                {count ? (
+                {count &&
                     new Array(count + 1).fill(0).map((_, i) => (
                         <li key={i}>
                             <UpArrow />
                         </li>
-                    ))
-                ) : (
-                    <></>
-                )}
+                    ))}
             </ul>
         </div>
     )
