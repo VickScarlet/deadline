@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bunx --bun vite",
-    "build:data": "bunx --bun v-transform transform -a -s 4 src/**/[!~$]*.xlsx -d src/data",
+    "build:data": "bunx --bun v-transform transform -a -w src/data -s 4 [!~$]*.xlsx",
     "build": "tsc -b && vite build",
     "lint": "oxlint --type-aware",
     "fix": "oxlint --type-aware --fix",
