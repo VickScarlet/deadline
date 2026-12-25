@@ -1,9 +1,0 @@
-# pnpm-workspace.yaml
-packages:
-  - '**'
-
-minimumReleaseAgeExclude:
-  - v-transform@2.2.2 || 2.2.3
-
-overrides:
-  "v-transform>xlsx": "-"
